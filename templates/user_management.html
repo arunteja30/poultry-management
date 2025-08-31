@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('User Management') }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card p-4 touch-card mb-3">
+      <h5 class="mb-3" style="color:#1877f2"><i class="fa-solid fa-user-plus"></i> {{ _('Add User') }}</h5>
+      <form method="POST">
+        <div class="mb-2">
+          <label for="username" class="form-label">{{ _('Username') }}</label>
+          <input type="text" id="username" name="username" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label for="password" class="form-label">{{ _('Password') }}</label>
+          <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label for="role" class="form-label">{{ _('Role') }}</label>
+          <select id="role" name="role" class="form-select" required>
+            <option value="user">{{ _('User') }}</option>
+            <option value="admin">{{ _('Admin') }}</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mt-2">{{ _('Add User') }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card p-4 touch-card mb-3">
+      <h5 class="mb-3" style="color:#42b72a"><i class="fa-solid fa-users"></i> {{ _('Users List') }}</h5>
+      <table class="table table-hover table-sm">
+        <thead>
+          <tr>
+            <th>{{ _('Username') }}</th>
+            <th>{{ _('Role') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="2" class="text-center text-muted">{{ _('No users found.') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

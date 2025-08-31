@@ -1,0 +1,10 @@
+--index-url https://pypi.org/simple
+Flask
+Flask-Babel
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+pandas
+openpyxl
+Werkzeug
+Bootstrap-Flask

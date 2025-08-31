@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Batch Management') }}{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12">
+    {% set active_batch = batches|selectattr('end_date', 'equalto', None)|list %}
+    {% if current_user.is_authenticated and current_user.role == 'admin' and not active_batch %}
+      <div class="mb-3 text-end">
+        <a href="{{ url_for('batch_setup') }}" class="btn btn-success"><i class="fa-solid fa-plus"></i> {{ _('Start New Batch') }}</a>
+      </div>
+    {% endif %}
+    <div class="card p-4 touch-card mb-3">
+      <h5 class="mb-3" style="color:#1877f2"><i class="fa-solid fa-layer-group"></i> {{ _('All Batches') }}</h5>
+      <div class="row g-2">
+        {% for batch in batches %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card p-3 mb-2 touch-card">
+            <h6 class="card-title">{{ batch.farm_name }} <span class="badge bg-primary">{{ batch.company }}</span></h6>
+            <div class="mb-1">{{ _('Start Date') }}: {{ batch.start_date }}</div>
+            <div class="mb-1">{{ _('End Date') }}: {{ batch.end_date if batch.end_date else '-' }}</div>
+            <div class="mb-1">{{ _('No. of Birds') }}: {{ batch.no_birds }}</div>
+            <div class="mb-1">{{ _('Delivery Boy') }}: {{ batch.delivery_boy }}</div>
+            <div class="mb-1">{{ _('Farm Name') }}: {{ batch.farm_name }}</div>
+            <div class="mb-1">{{ _('Avg Chick Weight') }}: {{ batch.avg_chick_weight }}</div>
+            <div class="mb-1">{{ _('Shed Capacity') }}: {{ batch.shed_capacity }}</div>
+            <div class="mb-1">{{ _('Status') }}: <span class="badge {{ 'bg-secondary' if batch.batch_status == 'archived' else 'bg-success' }}">{{ batch.batch_status|capitalize }}</span></div>
+            <a href="{{ url_for('batch_detail', batch_id=batch.id) }}" class="btn btn-sm btn-outline-primary mt-2">{{ _('View Details') }}</a>
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+              {% if not batch.end_date and batch.batch_status != 'archived' %}
+                <form method="post" action="{{ url_for('end_batch', batch_id=batch.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-danger mt-2">{{ _('End Batch') }}</button>
+                </form>
+              {% elif batch.batch_status != 'archived' %}
+                <form method="post" action="{{ url_for('delete_batch', batch_id=batch.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to archive this batch? This action cannot be undone.');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger mt-2"><i class="fa-solid fa-box-archive"></i> {{ _('Archive Batch') }}</button>
+                </form>
+              {% else %}
+                <!-- Archive options -->
+                <form method="post" action="{{ url_for('unarchive_batch', batch_id=batch.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-success mt-2"><i class="fa-solid fa-arrow-up"></i> {{ _('Unarchive') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('delete_batch_permanent', batch_id=batch.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to permanently delete this batch? This action cannot be undone and all records will be lost.');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger mt-2"><i class="fa-solid fa-trash"></i> {{ _('Delete Permanently') }}</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center text-muted">{{ _('No batches found.') }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

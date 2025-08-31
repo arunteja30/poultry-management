@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Daily Reports') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-lg-8 col-md-10">
+    {% if not has_active_batch %}
+    <div class="col-12">
+      <div class="card p-4 touch-card text-center">
+        <h4>{{ _('No batch found. Please setup a batch.') }}</h4>
+        <a href="{{ url_for('batch_setup') }}" class="btn btn-primary mt-3">{{ _('Setup Batch') }}</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0"><i class="fa-solid fa-list"></i> {{ _('Daily Reports') }} - {{ batch.farm_name or 'Batch' }}</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if reports %}
+        <div class="d-flex flex-column gap-3">
+          {% for report in reports %}
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-primary">{{ _('Day') }} {{ report.age_day }}</span>
+                <div>
+                  <a href="{{ url_for('edit_report', report_id=report.id) }}" class="btn btn-sm btn-outline-primary me-1"><i class="fa-solid fa-pen"></i></a>
+                  <a href="{{ url_for('delete_report', report_id=report.id) }}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Date') }}:</span> {{ report.date.strftime('%d/%m/%Y') if report.date.strftime else report.date }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Mortality') }}:</span> {{ report.mortality }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Avg. Weight') }}:</span> {{ report.avg_weight }} kg</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Feed Bags Used') }}:</span> {{ report.feed_bags_used }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Birds Survived') }}:</span> {{ report.birds_survived }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Bags Left') }}:</span> {{ report.bags_left }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('FCR (Day)') }}:</span> {{ report.fcr_day|round(2) }}</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Feed/Bird') }}:</span> {{ report.feed_per_bird|round(2) }} kg</div>
+                <div class="col-6 col-md-4"><span class="text-muted">{{ _('Medicine') }}:</span> 
+                  {% if report.medicine_id %}
+                    {{ report.medicine.name }}
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </div>
+                <div class="col-12"><span class="text-muted">{{ _('Notes') }}:</span> {{ report.extra1 }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-3 text-center text-muted">{{ _('No daily reports yet.') }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

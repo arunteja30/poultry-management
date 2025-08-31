@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Edit Feed Entry{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm touch-card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fa-solid fa-pen"></i> {{ _('Edit Feed Entry') }}</h5>
+        </div>
+        <div class="card-body">
+          <form method="POST" class="row g-3">
+            <div class="col-12">
+              <label for="date" class="form-label">Date</label>
+              <input type="date" class="form-control" id="date" name="date" required value="{{ feed.date.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-12">
+              <label for="feed_name" class="form-label">Feed Name</label>
+              <input type="text" class="form-control" id="feed_name" name="feed_name" required value="{{ feed.feed_name }}">
+            </div>
+            <div class="col-12">
+              <label for="bill_no" class="form-label">Bill No</label>
+              <input type="text" class="form-control" id="bill_no" name="bill_no" required value="{{ feed.bill_no }}">
+            </div>
+            <div class="col-6">
+              <label for="no_bags" class="form-label">No. of Bags</label>
+              <input type="number" class="form-control" id="no_bags" name="no_bags" required min="1" value="{{ feed.no_bags }}">
+            </div>
+            <div class="col-6">
+              <label for="each_bag_kg" class="form-label">Each Bag (kg)</label>
+              <input type="number" step="0.01" class="form-control" id="each_bag_kg" name="each_bag_kg" value="{{ feed.each_bag_kg or 50 }}">
+            </div>
+            <div class="col-12">
+              <label for="qty_kg" class="form-label">Total Quantity (kg)</label>
+              <input type="number" step="0.01" class="form-control" id="qty_kg" name="qty_kg" required min="0" value="{{ feed.qty_kg }}" readonly>
+            </div>
+            <div class="col-12">
+              <label for="extra1" class="form-label">Notes</label>
+              <textarea id="extra1" name="extra1" class="form-control" rows="3" placeholder="Enter any notes">{{ feed.extra1 }}</textarea>
+            </div>
+            <div class="col-12 text-end">
+              <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> {{ _('Update') }}</button>
+              <a href="{{ url_for('feed_management', batch_id=feed.batch_id) }}" class="btn btn-secondary ms-2">{{ _('Cancel') }}</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const noBagsInput = document.getElementById('no_bags');
+    const eachBagInput = document.getElementById('each_bag_kg');
+    const qtyKgInput = document.getElementById('qty_kg');
+    function updateTotalQty() {
+      const noBags = parseFloat(noBagsInput.value) || 0;
+      const eachBag = parseFloat(eachBagInput.value) || 0;
+      qtyKgInput.value = (noBags * eachBag).toFixed(2);
+    }
+    noBagsInput.addEventListener('input', updateTotalQty);
+    eachBagInput.addEventListener('input', updateTotalQty);
+  });
+</script>
+{% endblock %}

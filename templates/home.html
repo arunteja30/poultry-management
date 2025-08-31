@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Dashboard') }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% if batch %}
+    <div class="col-12 col-md-6">
+      <div class="card p-3 touch-card mb-3">
+        <h5 class="card-title"><i class="fa-solid fa-layer-group"></i> {{ _('Batch Highlights') }}</h5>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">{{ _('Farm Name') }}: <strong>{{ batch.farm_name }}</strong></li>
+          <li class="list-group-item">{{ _('Company') }}: {{ batch.company }}</li>
+          <li class="list-group-item">{{ _('No. of Birds') }}: {{ batch.no_birds }}</li>
+          <li class="list-group-item">{{ _('Start Date') }}: {{ batch.start_date }}</li>
+          <li class="list-group-item">{{ _('Avg Chick Weight') }}: {{ batch.avg_chick_weight }} kg</li>
+          <li class="list-group-item">{{ _('Shed Capacity') }}: {{ batch.shed_capacity }}</li>
+        </ul>
+      </div>
+      <div class="card p-3 touch-card mb-3">
+        <h5 class="card-title"><i class="fa-solid fa-chart-pie"></i> {{ _('Stats') }}</h5>
+        <div class="row">
+          <div class="col-6">
+            <div class="text-center">
+              <span class="fw-bold">{{ _('Survival Rate') }}</span><br>
+              <span class="text-success">{{ survival_rate|round(2) }}%</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="text-center">
+              <span class="fw-bold">{{ _('Mortality Rate') }}</span><br>
+              <span class="text-danger">{{ mortality_rate|round(2) }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card p-3 touch-card mb-3">
+        <h5 class="card-title"><i class="fa-solid fa-money-bill-wave"></i> {{ _('Expenses') }}</h5>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">{{ _('Medicines Cost') }}: ₹{{ total_medicines_cost|round(2) }}</li>
+          <li class="list-group-item">{{ _('Feed Cost') }}: ₹{{ total_feed_cost|round(2) }}</li>
+          <li class="list-group-item">{{ _('Other Expenses') }}: ₹{{ total_expenses|round(2) }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="card p-3 touch-card mb-3">
+        <h5 class="card-title"><i class="fa-solid fa-calendar-day"></i> {{ _('Latest Daily Report') }}</h5>
+        {% if latest_report %}
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">{{ _('Date') }}: {{ latest_report.date }}</li>
+          <li class="list-group-item">{{ _('Mortality') }}: {{ latest_report.mortality }}</li>
+          <li class="list-group-item">{{ _('Avg Weight') }}: {{ latest_report.avg_weight }} kg</li>
+          <li class="list-group-item">{{ _('Feed Bags Used') }}: {{ latest_report.feed_bags_used }}</li>
+          <li class="list-group-item">{{ _('Birds Survived') }}: {{ latest_report.birds_survived }}</li>
+          <li class="list-group-item">{{ _('Bags Left') }}: {{ latest_report.bags_left }}</li>
+          <li class="list-group-item">{{ _('Age (days)') }}: {{ latest_report.age_day }}</li>
+          <li class="list-group-item">{{ _('FCR (day)') }}: {{ latest_report.fcr_day|round(2) }}</li>
+          <li class="list-group-item">{{ _('Feed per Bird') }}: {{ latest_report.feed_per_bird|round(2) }} kg</li>
+        </ul>
+        {% else %}
+        <div class="alert alert-warning">{{ _('No daily report available.') }}</div>
+        {% endif %}
+      </div>
+      <div class="card p-3 touch-card mb-3">
+        <h5 class="card-title"><i class="fa-solid fa-chart-line"></i> {{ _('Performance Charts') }}</h5>
+        <canvas id="fcrChart" height="120"></canvas>
+        <canvas id="weightChart" height="120" class="mt-3"></canvas>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="card p-4 touch-card text-center">
+        <h4>{{ _('No batch found. Please setup a batch.') }}</h4>
+        <a href="{{ url_for('batch_setup') }}" class="btn btn-primary mt-3">{{ _('Setup Batch') }}</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% if batch %}
+<script>
+const fcrCtx = document.getElementById('fcrChart').getContext('2d');
+new Chart(fcrCtx, {
+  type: 'line',
+  data: {
+    labels: {{ days|tojson }},
+    datasets: [{
+      label: '{{ _('FCR Over Days') }}',
+      data: {{ fcr_data|tojson }},
+      borderColor: '#1877f2',
+      backgroundColor: 'rgba(24,119,242,0.1)',
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+const weightCtx = document.getElementById('weightChart').getContext('2d');
+new Chart(weightCtx, {
+  type: 'line',
+  data: {
+    labels: {{ days|tojson }},
+    datasets: [{
+      label: '{{ _('Avg Weight Over Days') }}',
+      data: {{ weight_data|tojson }},
+      borderColor: '#42b72a',
+      backgroundColor: 'rgba(66,183,42,0.1)',
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endif %}
+{% endblock %}

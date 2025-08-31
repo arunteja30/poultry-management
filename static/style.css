@@ -1,0 +1,129 @@
+/* style.css - Facebook-inspired card UI for Ramesh Farms Poultry Management App */
+
+body {
+  font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
+  background: #f0f2f5;
+  color: #222;
+  margin: 0;
+  min-height: 100vh;
+}
+
+.container, .container-fluid {
+  max-width: 100vw;
+  padding: 0 8px;
+}
+
+.card, .flame-card, .touch-card {
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 8px rgba(24,119,242,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
+  background: #fff;
+  border: none;
+  margin-bottom: 1.5rem;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover, .flame-card:hover, .touch-card:hover {
+  box-shadow: 0 4px 16px rgba(24,119,242,0.12), 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.flame-gradient {
+  background: linear-gradient(90deg, #1877f2 0%, #42b72a 100%);
+  color: #fff;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(24,119,242,0.08);
+}
+
+.flame-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.flame-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.flame-metric {
+  flex: 1 1 120px;
+  background: #f0f2f5;
+  border-radius: 1rem;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(24,119,242,0.04);
+  margin-bottom: 0.5rem;
+}
+
+.flame-metric .display-6 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.flame-list {
+  background: #f0f2f5;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.flame-chart {
+  background: #f0f2f5;
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 4px rgba(24,119,242,0.04);
+}
+
+.table {
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.table th, .table td {
+  vertical-align: middle;
+}
+
+.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info {
+  border-radius: 1rem;
+  font-weight: 600;
+  padding: 0.5rem 1.2rem;
+  box-shadow: 0 1px 4px rgba(24,119,242,0.04);
+}
+
+input, textarea, select {
+  border-radius: 0.7rem !important;
+  border: 1px solid #ccd0d5 !important;
+  background: #f0f2f5 !important;
+  font-size: 1rem;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #1877f2 !important;
+  outline: none;
+  background: #fff !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  background: #e4e6eb;
+}
+::-webkit-scrollbar-thumb {
+  background: #1877f2;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .flame-metrics { gap: 0.5rem; }
+  .flame-metric { padding: 0.7rem; font-size: 0.95rem; }
+  .flame-title { font-size: 1rem; }
+  .card, .flame-card, .touch-card { border-radius: 1rem; }
+}

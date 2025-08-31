@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Add Daily Report{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-lg-8 col-md-10">
+    <div class="col-12">
+      <div class="card p-4 touch-card text-center">
+        {% if not has_active_batch %}
+        <h4>{{ _('No batch found. Please setup a batch.') }}</h4>
+        <a href="{{ url_for('batch_setup') }}" class="btn btn-primary mt-3">{{ _('Setup Batch') }}</a>
+        {% else %}
+        <h5 class="mb-0"><i class="fa-solid fa-file-medical"></i> Add Daily Report - {{ batch.farm_name or 'Batch' }}</h5>
+        <div class="card-body">
+          <form method="POST" class="row g-3">
+      
+          <div class="col-md-6">
+            <label for="date" class="form-label text-start w-100">Date</label>
+            <input type="date" class="form-control" id="date" name="date" required value="{{ request.form.date or (now.strftime('%Y-%m-%d')) }}">
+          </div>
+          <div class="col-md-6">
+            <label for="mortality" class="form-label text-start w-100">Mortality</label>
+            <input type="number" class="form-control" id="mortality" name="mortality" required min="0">
+          </div>
+          <div class="col-md-6">
+            <label for="avg_weight" class="form-label text-start w-100">Avg. Weight (grams)</label>
+            <input type="number" step="1" class="form-control" id="avg_weight" name="avg_weight" required min="0">
+          </div>
+          <div class="col-md-6">
+            <label for="feed_bags_used" class="form-label text-start w-100">Feed Bags Used</label>
+            <input type="number" class="form-control" id="feed_bags_used" name="feed_bags_used" required min="0">
+          </div>
+          <div class="col-md-6">
+            <label for="medicine_id" class="form-label text-start w-100">Medicine</label>
+            <select class="form-select" id="medicine_id" name="medicine_id">
+              <option value="">Select Medicine</option>
+              {% for med in medicines %}
+                <option value="{{ med.id }}" {% if request.form.medicine_id == med.id|string %}selected{% endif %}>{{ med.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-12">
+            <label for="extra1" class="form-label text-start w-100">Notes</label>
+            <textarea class="form-control" id="extra1" name="extra1" rows="4" placeholder="Enter any notes"></textarea>
+          </div>
+          <div class="col-12 text-end">
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-plus"></i> Add Report</button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+  {% endif %}
+{% endblock %}

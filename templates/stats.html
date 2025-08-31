@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Batch Stats') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card p-4 touch-card mt-4">
+      <h4 class="mb-3" style="color:#1877f2"><i class="fa-solid fa-chart-pie"></i> {{ _('Batch Statistics') }}</h4>
+      <canvas id="mortalityPie" height="180"></canvas>
+      <div class="mt-3">
+        <strong>{{ _('Mortality Rate') }}:</strong> <span class="text-danger">{{ pie_data['Mortality']|round(2) }}%</span><br>
+        <strong>{{ _('Survival Rate') }}:</strong> <span class="text-success">{{ pie_data['Survival']|round(2) }}%</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var pieLabels = {{ [_('Mortality'), _('Survival')]|tojson|safe }};
+var pieData = {{ [pie_data['Mortality']|round(2), pie_data['Survival']|round(2)]|tojson|safe }};
+var ctx = document.getElementById('mortalityPie').getContext('2d');
+new Chart(ctx, {
+  type: 'pie',
+  data: {
+    labels: pieLabels,
+    datasets: [{
+      data: pieData,
+      backgroundColor: ['#e74c3c', '#42b72a'],
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Feed usage chart
+var feedLabels = {{ days|tojson|safe }};
+var feedData = {{ feed_data|tojson|safe }};
+var feedCtx = document.createElement('canvas');
+feedCtx.id = 'feedChart';
+feedCtx.height = 180;
+document.querySelector('.card').appendChild(feedCtx);
+new Chart(feedCtx.getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: feedLabels,
+    datasets: [{
+      label: 'Feed per Bird',
+      data: feedData,
+      borderColor: '#1877f2',
+      backgroundColor: 'rgba(24,119,242,0.1)',
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

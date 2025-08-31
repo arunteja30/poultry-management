@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('App Management') }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card p-4 touch-card mt-4">
+      <h4 class="mb-3" style="color:#1877f2"><i class="fa-solid fa-gears"></i> {{ _('App Management') }}</h4>
+      <form action="{{ url_for('import_data') }}" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="file" class="form-label">{{ _('Import Data (Excel)') }}</label>
+          <input type="file" id="file" name="file" class="form-control" accept=".xlsx" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">{{ _('Import') }}</button>
+      </form>
+      <hr>
+      <a href="{{ url_for('export_data') }}" class="btn btn-primary w-100 mt-2"><i class="fa-solid fa-download"></i> {{ _('Export Data') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

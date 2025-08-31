@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Feed Management{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-lg-8 col-md-10">
+    {% if not has_active_batch %}
+    <div class="col-12">
+      <div class="card p-4 touch-card text-center">
+        <h4>{{ _('No batch found. Please setup a batch.') }}</h4>
+        <a href="{{ url_for('batch_setup') }}" class="btn btn-primary mt-3">{{ _('Setup Batch') }}</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fa-solid fa-wheat-awn"></i> Feed Management - {{ batch.farm_name or 'Batch' }}</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST" class="row g-3">
+          <div class="col-md-6">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" class="form-control" id="date" name="date" required value="{{ now.strftime('%Y-%m-%d') }}">
+          </div>
+          <div class="col-md-6">
+            <label for="feed_name" class="form-label">Feed Name</label>
+            <input type="text" class="form-control" id="feed_name" name="feed_name" required>
+            {% if get_flashed_messages(category_filter=['feed_name_error']) %}
+              <div class="text-danger small mt-1">{{ get_flashed_messages(category_filter=['feed_name_error'])[0] }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="bill_no" class="form-label">Bill No</label>
+            <input type="text" class="form-control" id="bill_no" name="bill_no" required>
+            {% if get_flashed_messages(category_filter=['bill_no_error']) %}
+              <div class="text-danger small mt-1">{{ get_flashed_messages(category_filter=['bill_no_error'])[0] }}</div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="no_bags" class="form-label">No. of Bags</label>
+            <input type="number" class="form-control" id="no_bags" name="no_bags" required min="1">
+          </div>
+          <div class="col-md-6">
+            <label for="each_bag_kg" class="form-label">Each Bag (kg)</label>
+            <input type="number" step="0.01" class="form-control" id="each_bag_kg" name="each_bag_kg" value="50">
+          </div>
+          <div class="col-md-6">
+            <label for="qty_kg" class="form-label">Total Quantity (kg)</label>
+            <input type="number" step="0.01" class="form-control" id="qty_kg" name="qty_kg" required min="0" readonly>
+          </div>
+          <div class="col-md-12">
+            <label for="extra1" class="form-label">Notes</label>
+            <textarea id="extra1" name="extra1" class="form-control" rows="4" placeholder="Enter any notes"></textarea>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-plus"></i> Add Feed Entry</button>
+          </div>
+        </form>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const noBagsInput = document.getElementById('no_bags');
+          const eachBagInput = document.getElementById('each_bag_kg');
+          const qtyKgInput = document.getElementById('qty_kg');
+          function updateTotalQty() {
+            const noBags = parseFloat(noBagsInput.value) || 0;
+            const eachBag = parseFloat(eachBagInput.value) || 0;
+            qtyKgInput.value = (noBags * eachBag).toFixed(2);
+          }
+          noBagsInput.addEventListener('input', updateTotalQty);
+          eachBagInput.addEventListener('input', updateTotalQty);
+        });
+        </script>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-secondary text-white">
+        <h6 class="mb-0"><i class="fa-solid fa-list"></i> Feed Entries</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if feeds %}
+        <!-- Card view for mobile -->
+        <div class="d-block d-md-none">
+          <div class="row g-2">
+            {% for feed in feeds %}
+            <div class="col-12">
+              <div class="card mb-2 shadow-sm">
+                <div class="card-body p-2">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold text-primary">{{ feed.feed_name }}</span>
+                    <span class="badge bg-info">{{ feed.date.strftime('%Y-%m-%d') }}</span>
+                  </div>
+                  <div class="mb-1 small text-muted">Bill No: <span class="fw-semibold">{{ feed.bill_no }}</span></div>
+                  <div class="mb-1">No. Bags: <span class="fw-semibold">{{ feed.no_bags }}</span> &bull; Qty: <span class="fw-semibold">{{ feed.qty_kg }}</span> kg</div>
+                  <div class="mb-1">Each Bag: <span class="fw-semibold">{{ feed.each_bag_kg }}</span> kg</div>
+                  {% if feed.extra1 %}
+                  <div class="mb-1 text-secondary small">Notes: {{ feed.extra1 }}</div>
+                  {% endif %}
+                  {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                  <div class="mt-2">
+                    <form method="post" action="{{ url_for('delete_feed', feed_id=feed.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-danger">{{ _('Delete') }}</button>
+                    </form>
+                    <a href="{{ url_for('edit_feed', feed_id=feed.id) }}" class="btn btn-sm btn-warning ms-2">{{ _('Edit') }}</a>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <!-- Table view for desktop -->
+        <div class="table-responsive d-none d-md-block">
+          <table class="table table-striped table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>No. Bags</th>
+                <th>Qty (kg)</th>
+                <th>Feed Name</th>
+                <th>Bill No</th>
+                <th>Each Bag (kg)</th>
+                <th>Extra</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for feed in feeds %}
+              <tr>
+                <td>{{ feed.date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ feed.no_bags }}</td>
+                <td>{{ feed.qty_kg }}</td>
+                <td>{{ feed.feed_name }}</td>
+                <td>{{ feed.bill_no }}</td>
+                <td>{{ feed.each_bag_kg }}</td>
+                <td>{{ feed.extra1 }}
+                  {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                  <form method="post" action="{{ url_for('delete_feed', feed_id=feed.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger ms-2">{{ _('Delete') }}</button>
+                  </form>
+                  <a href="{{ url_for('edit_feed', feed_id=feed.id) }}" class="btn btn-sm btn-warning ms-2">{{ _('Edit') }}</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-3 text-center text-muted">No feed entries yet.</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
